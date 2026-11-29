@@ -6,6 +6,15 @@ A predictive trading engine grounded in Complex Consciousness Theory (CCT) and U
 
 **Offline execution and evaluation implemented; a profitable production strategy is not established.**
 
+The fixed one-day forecast-ensemble diagnostic finds that agreement between the
+five expected-return forecasts strongly understates realized return uncertainty:
+nominal 80% intervals cover only 6.6% / 7.3% of 2025 / Jan–Sep 2026 outcomes.
+Adding matured historical errors raises coverage to about 75–77%, but does not
+beat the empirical-return baseline in CRPS. This is reused-history forecast
+research, with no portfolio replay or live configuration change. See the
+[ensemble results](docs/evaluation/THETABOT_FORECAST_ENSEMBLE_2026-11-29.md)
+and [fixed protocol](docs/evaluation/FORECAST_ENSEMBLE_RESEARCH_PLAN.md).
+
 The fixed external-signal experiment adds five-day Ridge/boosting forecasts,
 forex/equities/oil/rates, Alternative.me Fear & Greed and settled funding/taker
 flow. Each available external feature has past-only 0–2 /3–9 /10–20 calendar-day
