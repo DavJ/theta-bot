@@ -64,11 +64,14 @@ No positive confirmatory claim or P&L claim follows.
 
 ## Verification and reproduction
 
-The regression suite passed 465 tests before adding a UTC-origin rejection
-case; the final new ensemble module then passed all 16 focused tests. A separate
+The final regression suite passed 466 tests with pandas 3.1.1 / NumPy 2.5.5;
+the new ensemble module contains 16 focused tests. The pre-existing optional-Arrow
+absence test now selects Python string storage while simulating missing pyarrow,
+so pandas does not reuse an already cached Arrow string backend. A separate
 real-data prefix check compared 1,075 daily forecast rows from data ending at
 2025-01-01 UTC against the full-history calculation: all matched within declared
-floating-point tolerance. Tests cover future mutation, dataset extension,
+floating-point tolerance. The complete market replay also matches the original
+pandas 2.2.3 / NumPy 2.3.5 metrics within 1e-12. Tests cover future mutation, dataset extension,
 duplicate sources, shared errors, exact score examples and invalid daily inputs.
 
 ```bash

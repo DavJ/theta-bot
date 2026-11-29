@@ -983,13 +983,26 @@
     "This first experiment is a one-day distribution, not a recursive multi-day dynamical ensemble."
   ],
   "verification": {
-    "regression_suite": "465 passed before adding one UTC-origin rejection case",
+    "regression_suite": "466 passed using pandas 3.1.1 / NumPy 2.5.5 after fixing the pre-existing optional-Arrow absence test simulation",
     "real_data_prefix_check": {
       "daily_rows": 1075,
       "result": "PASS",
       "prefix_end_inclusive": "2025-01-01T00:00:00Z"
     },
-    "python": "3.12.14"
+    "python": "3.12.14",
+    "final_focused_ensemble_tests": "16 passed",
+    "cross_version_market_replay": {
+      "pandas_versions": [
+        "2.2.3",
+        "3.1.1"
+      ],
+      "numpy_versions": [
+        "2.3.5",
+        "2.5.5"
+      ],
+      "maximum_metric_absolute_difference": 0.0,
+      "result": "PASS"
+    }
   },
   "code_sha256": {
     "spot_bot/research/forecast_ensemble.py": "569897bb0fa12e4ad2a610767cc3bd36f434cfe1070146be77282a84ab477285",
