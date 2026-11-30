@@ -25,3 +25,14 @@ Kraken describes trend following and pairs trading. The latter trades deviations
 Kraken publishes OHLCVT and time-and-sales archives. The spot OHLC REST endpoint exposes only the latest 720 candles. A venue replication needs Kraken pairs, timestamp alignment, its applicable maker/taker fee tier, and spread and impact evidence. All returns in this PR use Binance spot data. No Kraken account, API key or order endpoint is used.
 
 Sources: [Kraken systematic strategies](https://blog.kraken.com/product/api/unlocked-1-strategies-infrastructure-and-where-to-start), [native spot TWAP](https://support.kraken.com/articles/bot-orders), [bot partners](https://support.kraken.com/articles/360041402071-trading-bot-partners-derivatives), [OHLCVT archives](https://support.kraken.com/articles/360047124832-downloadable-historical-ohlcvt-open-high-low-close-volume-trades-data), [Kraken Pro fees](https://www.kraken.com/pro/fees).
+
+### A concrete Kraken execution comparison
+
+After the strategy evaluation, we read the [public OHLC endpoint](https://docs.kraken.com/api/docs/rest-api/get-ohlc-data/) for XBTUSD and ETHUSD at 60 minutes and used only closed November 1–28 candles. On each date, compare buying one unit at the 00:00 UTC open with four equal base-quantity slices at the 00:00, 01:00, 02:00 and 03:00 opens. The [112 timestamps and two price series](KRAKEN_NOVEMBER_HOURLY_OPENS.csv) suffice to reproduce the comparison by grouping by UTC date. In basis points, the difference is 10,000 × (mean of the four opens / first open − 1). Negative favors the hypothetical buyer and positive favors the seller.
+
+| Pair | Dates | Average difference | Median absolute difference | Dates cheaper to buy in four slices |
+|---|---:|---:|---:|---:|
+| BTC/USD | 28 | −16.0 bp | 25.8 bp | 18 |
+| ETH/USD | 28 | −9.7 bp | 29.9 bp | 14 |
+
+These are observable price-timing differences, conditional on a fixed clock time. Hourly opening trades provide a proxy for slice prices. They do not measure fills, spread, queue position, fees or market impact for our orders. Waiting helped buys on some days and hurt on others. None of these hypothetical orders contributed to portfolio P&L or model selection.
