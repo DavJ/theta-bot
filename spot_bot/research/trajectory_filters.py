@@ -108,7 +108,7 @@ def posteriors(close, *, kind, theta, seed):
             filt = EnsembleKalmanFilter(x, p, n-1, 1., 51, measure, transition)
         for date, row in zip(obs.index[1:], obs.to_numpy()[1:]):
             filt.Q = np.diag(process_sd(filt.x)**2)
-            filt.R = np.diag([.0005**2, .20**2] + ([.15**2] if theta else []))
+            filt.R = np.diag([.0005**2, .20**2] + ([.15**2] * 2 if theta else []))
             filt.predict()
             if kind == "ukf":
                 # Project the full predicted covariance including additive Q.
@@ -165,9 +165,11 @@ def describe(paths, sigma):
     terminal = paths[:, -1]
     lo95, lo80, hi80, hi95 = np.quantile(terminal, [.025, .1, .9, .975])
     increments = np.diff(paths, axis=1, prepend=0.)
+    profile = trajectory_entropy(paths, sigma)
     return dict(mean=terminal.mean(), p_gain=np.mean(terminal > np.log1p(.0032)),
                 lo80=lo80, hi80=hi80, lo95=lo95, hi95=hi95,
-                rms=np.sqrt(np.mean(increments**2)), entropy=trajectory_entropy(paths, sigma).mean())
+                rms=np.sqrt(np.mean(increments**2)), entropy=profile.mean(),
+                fine_entropy=profile[0].mean(), pooled_entropy=profile[-1].mean())
 
 
 def conviction(frame, use_entropy):
