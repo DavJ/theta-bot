@@ -36,8 +36,9 @@ def parse_archive(payload: bytes, symbol: str, timeframe: str, month: str, *, al
     # Binance switched spot archive timestamps to microseconds in January 2025.
     unit = "us" if month >= "2025-01" else "ms"
     frame["timestamp"] = pd.to_datetime(pd.to_numeric(frame.timestamp), unit=unit, utc=True)
-    start = pd.Timestamp(f"{month}-01", tz="UTC")
-    end = start + pd.offsets.MonthBegin(1)
+    daily_archive = bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", month))
+    start = pd.Timestamp(month if daily_archive else f"{month}-01", tz="UTC")
+    end = start + (pd.Timedelta(days=1) if daily_archive else pd.offsets.MonthBegin(1))
     expected = pd.date_range(start, end, freq=timeframe, inclusive="left")
     actual = pd.DatetimeIndex(frame.timestamp)
     valid_subset = (len(actual) > 0 and actual.is_unique and actual.is_monotonic_increasing
