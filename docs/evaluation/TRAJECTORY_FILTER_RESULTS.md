@@ -85,3 +85,5 @@ The default without `--holdout` reproduces development and validation only. The 
 [Complete evaluation metrics](TRAJECTORY_FILTER_RESULTS.json) · [Source hashes](TRAJECTORY_FILTER_SOURCES.json) · [Benchmark audit, UBT observer and Kraken techniques](TRAJECTORY_MODEL_NOTES.md) · [Predeclared protocol](TRAJECTORY_FILTER_PROTOCOL.md)
 
 [Follow-up: directional initialization and the trading-entry diagnostics](DIRECTIONAL_PATH_RESULTS.md)
+
+[Follow-up on empirical shock paths, interval calibration and trend-gated risk](TRAJECTORY_REPAIR_RESULTS.md)
