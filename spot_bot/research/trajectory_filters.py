@@ -122,9 +122,14 @@ def simulate_paths(state, cov, origin_level, count, seed):
     """Nested IID paths with aligned random channels across the Theta ablation."""
     noise = np.random.default_rng(seed).standard_normal((count, HORIZON+1, 5))[..., :len(state)]
     samples = state + noise[:, 0] @ np.linalg.cholesky(cov).T
-    paths = np.empty((count, HORIZON))
+    return propagate_paths(samples, noise[:, 1:], origin_level)
+
+
+def propagate_paths(samples, innovations, origin_level):
+    """Evolve an initial ensemble with externally paired daily standard normals."""
+    paths = np.empty((len(samples), HORIZON))
     for i in range(HORIZON):
-        samples = transition(samples) + noise[:, i+1] * process_sd(samples)
+        samples = transition(samples) + innovations[:, i] * process_sd(samples)
         paths[:, i] = samples[:, 0] - origin_level
     return paths
 

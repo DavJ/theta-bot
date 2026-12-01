@@ -97,10 +97,14 @@ def error_ablation(frames, fold):
                 paired_block14_95=interval.tolist())
 
 
+def portfolio_budget(closes):
+    invvol = 1/closes.pct_change(fill_method=None).rolling(60).std(ddof=0).clip(lower=.0001)
+    return .5 * invvol.div(invvol.sum(axis=1), axis=0)
+
+
 def portfolio_policies(markets, predictions):
     closes = pd.DataFrame({s: f.close for s, f in markets.items()})
-    invvol = 1/closes.pct_change(fill_method=None).rolling(60).std(ddof=0).clip(lower=.0001)
-    budget = .5 * invvol.div(invvol.sum(axis=1), axis=0)
+    budget = portfolio_budget(closes)
     limits = dict(approach="momentum_vol", max_exposure=.5, asset_cap=.25)
     result = {"momentum": TrendPortfolio(**limits)}
     fusion = MultiStrategy("kalman_fusion", max_exposure=1., candle_interval="1D")
