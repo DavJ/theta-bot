@@ -4,6 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 import json
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -72,6 +73,29 @@ def score_fold(group, base, fold):
                 median_gate=(.52+.08*(1-np.exp(-group.entropy))).median())
 
 
+def plot_example(close, out):
+    # First five complete days of the previously evaluated November window.
+    origin = pd.Timestamp("2026-10-31", tz="UTC")
+    _, state, cov = posteriors(close.loc[:origin], kind="ukf", theta=True, seed=SEED)[-1]
+    level = np.log(close.at[origin])
+    paths, _ = forecast_designs(state, cov, level, [SEED, SYMBOLS.index("BTCUSDT"), origin.toordinal()])
+    realized = 100*(close.loc[origin:].iloc[:HORIZON+1]/close.at[origin]-1)
+    days = np.arange(HORIZON+1)
+    fig, axes = plt.subplots(1, 2, sharey=True, figsize=(9, 3.6), layout="constrained")
+    for ax, name, label in zip(axes, ("iid", "sv"), ("Random initial states", "Forecast-sensitive direction")):
+        values = 100*np.expm1(paths[name])
+        ax.plot(days, np.column_stack([np.zeros(len(values)), values]).T,
+                color="#27798a", alpha=.17, linewidth=.8)
+        ax.plot(days, realized, "o-", color="#8c3125", linewidth=2, label="Observed BTC/USDT")
+        ax.set(title=label, xlabel="Days after October 31 close", xticks=days)
+        ax.axhline(0, color="grey", lw=.6)
+    axes[0].set_ylabel("Return since forecast origin (%)")
+    axes[1].legend(frameon=False, loc="best")
+    with plt.rc_context({"svg.hashsalt": "thetabot-directional-paths"}):
+        fig.savefig(out/"directional_paths.svg", metadata={"Date": None})
+    plt.close(fig)
+
+
 def run(cache, out, jobs):
     markets, manifests = load_panel(cache, holdout=True)
     expected = Path(__file__).resolve().parents[1]/"docs/evaluation/TRAJECTORY_FILTER_SOURCES.json"
@@ -80,6 +104,7 @@ def run(cache, out, jobs):
     closes = pd.DataFrame({s: f.close for s, f in markets.items()})
     budget = portfolio_budget(closes)
     out.mkdir(parents=True, exist_ok=True)
+    plot_example(closes["BTCUSDT"], out)
     with ProcessPoolExecutor(max_workers=jobs) as pool:
         frame = pd.concat(pool.map(asset_forecasts, [(s, f.close) for s, f in markets.items()]))
         frame.to_csv(out/"directional_origins.csv.gz", index=False)

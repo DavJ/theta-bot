@@ -83,3 +83,5 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m scripts.research_trajectory_f
 The default without `--holdout` reproduces development and validation only. The runner writes individual forecasts, convergence errors, equity and trade ledgers, all statistics and archive hashes. The 50% budget is a target cap. Volatility clustering, inter-asset dependence, short holdout and finite-path tail noise limit inference. The cost assumptions and OHLC history are venue-specific.
 
 [Complete evaluation metrics](TRAJECTORY_FILTER_RESULTS.json) · [Source hashes](TRAJECTORY_FILTER_SOURCES.json) · [Benchmark audit, UBT observer and Kraken techniques](TRAJECTORY_MODEL_NOTES.md) · [Predeclared protocol](TRAJECTORY_FILTER_PROTOCOL.md)
+
+[Follow-up: directional initialization and the trading-entry diagnostics](DIRECTIONAL_PATH_RESULTS.md)
