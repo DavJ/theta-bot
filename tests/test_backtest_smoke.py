@@ -54,21 +54,24 @@ def test_backtest_smoke_kalman_dual():
 
 
 def test_backtest_without_pyarrow(monkeypatch):
-    monkeypatch.setitem(sys.modules, "pyarrow", None)
-    # Allow all causal feature windows to warm up before testing parquet fallback.
-    df = _synthetic_ohlcv(500)
-    equity_df, trades_df, summary = run_backtest(
-        df=df,
-        timeframe="1m",
-        strategy_name="meanrev",
-        psi_mode="scale_phase",
-        psi_window=128,
-        rv_window=60,
-        conc_window=128,
-        base=10.0,
-        fee_rate=0.0005,
-        slippage_bps=0.5,
-        max_exposure=0.25,
-    )
-    assert not equity_df.empty
-    assert "final_equity" in summary
+    # Pandas may already have cached Arrow availability during import. Use its
+    # Python string backend when simulating an installation without pyarrow.
+    with pd.option_context("mode.string_storage", "python"), monkeypatch.context() as missing_arrow:
+        missing_arrow.setitem(sys.modules, "pyarrow", None)
+        # Allow all causal feature windows to warm up before testing the path.
+        df = _synthetic_ohlcv(500)
+        equity_df, trades_df, summary = run_backtest(
+            df=df,
+            timeframe="1m",
+            strategy_name="meanrev",
+            psi_mode="scale_phase",
+            psi_window=128,
+            rv_window=60,
+            conc_window=128,
+            base=10.0,
+            fee_rate=0.0005,
+            slippage_bps=0.5,
+            max_exposure=0.25,
+        )
+        assert not equity_df.empty
+        assert "final_equity" in summary
